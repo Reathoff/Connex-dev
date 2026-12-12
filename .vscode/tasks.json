@@ -1,0 +1,140 @@
+{
+  // Jeu actuel : src/ et tools/, jamais le prototype sources/.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Connex : serveur local",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "-u",
+        "tools/dev.py"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3",
+          "-u",
+          "tools/dev.py"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "connex",
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^CONNEX_STARTING$",
+          "endsPattern": "^CONNEX_READY http://127\\.0\\.0\\.1:[0-9]+/$"
+        }
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Connex : reconstruire",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/build.py"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3",
+          "tools/build.py"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Connex : actualiser la page locale",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/dev.py",
+        "--build-only"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3",
+          "tools/dev.py",
+          "--build-only"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Connex : tester le lancement local",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "windows": {
+        "command": "py",
+        "args": [
+          "-3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools/tests",
+          "-p",
+          "test_*.py",
+          "-v"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

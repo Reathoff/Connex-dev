@@ -1,29 +1,44 @@
-# Connex — version de développement
+# CONNEX — Avant l'ouverture
 
-[Jouer](https://reathoff.github.io/Connex-dev/)
+Jeu HTML5 / Three.js (r128 via CDN cdnjs). Site statique : aucun build, aucune dépendance à installer.
 
-Base restaurée juste après les shaders fixes, avec Léa en sweat violet, jean et baskets, et le bouton Plein écran à l’accueil et dans le menu pause.
+## Structure (à la racine du dépôt)
 
-Le magasin est à l’avant d’un quartier jouable : la porte « Réservé au personnel » mène à l’arrière-boutique (réserve, livraisons, pause, sécurité, vestiaire), puis à la cour et à la ville : rues, place, jardin, commerces, quatre repères et une maquette 3D du quartier qui ouvre la fin bonus B2 « La ville dans la ville ». Rendu sobre et réaliste, sans pancarte bleue.
+```
+index.html      structure + CSS + Three.js (CDN) + PostHog + <script src="./game.js" defer>
+game.js         toute la logique du jeu (inchangée, 2 points d'accroche ajoutés)
+experience.js   couche « test psychologique » (chargée avant game.js)
+vercel.json     cache des médias
+intro.mp4  screen.mp4
+music_game.mp3  music_pause.mp3  music_menu.mp3
+music_maze.mp3  music_director.mp3  (tous les médias sont à la racine)
+```
 
-Nouveau : le quartier est vivant. Façades, toits, rues et pavés ont de vraies matières ; le soleil, les nuages et (sur ordinateur) les ombres portées donnent du relief ; des passants marchent ou sont assis, des pigeons s’envolent quand on approche ; vent, oiseaux, voitures lointaines et pas selon le sol rythment la balade. Maj pour courir dehors, M (ou le bouton 🗺) pour le plan de la ville ; l’arrière-boutique gagne ses détails d’usage.
+## Déploiement
+1. Dézipper, puis envoyer **le contenu** à la racine du dépôt GitHub (index.html doit être à la racine).
+2. Vercel → *Add New Project* → importer le dépôt → Framework : **Other** → Deploy (rien d'autre à régler).
 
-Aucune fin n’est retirée : les fins 1 à 10 et B1 gardent leurs conditions, et la mission reste les cinq tâches d’origine. Karim, visages, coiffures, règles, shaders et vidéos inchangés.
+Tous les chemins sont relatifs (`./fichier`) et en minuscules (Vercel/GitHub sont sensibles à la casse).
+Ouvrir `index.html` directement depuis le disque ne charge pas les sons/vidéos : utiliser Vercel ou `npx serve`.
 
-Three.js r128 est fourni dans `vendor/`. Le dépôt principal reste privé.
+## Progression
+Les anciennes « fins » sont des **étapes** : petit message de 2 s (« Étape atteinte · … » + lien vers l'**arbre de progression**),
+sans écran ni coupure du son. Sans suite possible (ex. trou du cirque), retour automatique à la boutique.
 
-## Collisions corrigées
+## PostHog (EU, clé publique déjà intégrée dans index.html)
+Pas d'enregistrement de session, pas d'autocapture, aucun événement par frame. Événements envoyés :
+`$pageview` (1 par chargement) · `partie_debut` · `retour_boutique` · `salle_changee` · `etape_atteinte` (`duree_secondes`) ·
+`resume_deplacements` (positions [x,y] toutes les 2 s, `distance_totale`, envoyé à chaque changement de salle / étape / mort / fermeture) ·
+`joueur_mort` (`x`, `y`, `salle`, `temps_survecu_secondes`) · `victoire` · `session_terminee` (`duree_secondes`, à la fermeture de l'onglet).
+Identifiant anonyme stocké dans le navigateur (localStorage). Pensez à l'information des joueurs (RGPD) si votre public est en Europe.
 
-Chaises et lampadaires solides, fauteuils et bancs aux bonnes dimensions, glissement aux coins et déplacements sécurisés même en course. Les 20 salles, quêtes, accès infrarouges, dix fins principales et deux bonus ont été revérifiés sur ordinateur et téléphone émulé (376 contrôles navigateur et 26 tests Python). Les sauvegardes, dialogues, vidéos et shaders sont conservés. Pas de test sur un vrai téléphone ni de benchmark matériel.
+## Couche « test psychologique » (experience.js)
+Le jeu complet est conservé. Ajouts : trois cirques au final : rouge (la folie), vert (la folie 2, ancien cirque bleu recoloré) et bleu (la folie 3, nouveau, porte dans le cirque de l'inconnu),
+des tirages « 3 chances sur 10 » (chiffre du code / banal / danger / utile plus tard), un code à 3 chiffres qui déclenche une panne de courant,
+une série d'événements horodatés (`window.CXP.ev`, aussi envoyée à PostHog en `cx_*`) et une révélation finale personnalisée avec choix « se taire / fenêtre ».
 
-## Interactions dans la ville
+Réglages par l'adresse : `#C0` (sans liste ni Voix), `#R0` (liste), `#R1` (interdiction contrôlante, défaut aléatoire sinon), `#NOREM` (la Voix ne commente pas les écarts),
+`#RV0` / `#RV1` (révélation générique / personnalisée). Exemple : `https://votre-site.vercel.app/#R1-NOREM-RV1`.
+Hors-liste = tout lieu autre que la boutique. Les prévisions scellées sont un modèle de base à remplacer par un modèle calibré.
 
-Les passants et personnes assises utilisent désormais les modèles facettés et articulés des personnages principaux, avec des tenues, peaux et cheveux variés, regard et clignements. Il est possible de parler à chacun et de choisir entre deux sujets. Dix personnes sur ordinateur, six sur tactile (pour alléger le rendu). Douze objets et panneaux supplémentaires proposent chacun deux actions ou lectures. Ces activités sont facultatives : elles ne changent pas les tâches, les fins ou les sauvegardes.
-
-## Parcours corrigés et tutoriel
-
-En panne, les flèches infrarouges guident vers la porte du personnel puis le local technique. Le retour du cirque est orienté vers la sortie ; en cas d'arrivée depuis les ruines, il revient aux ruines. En ville, la galerie des tilleuls et l'atelier du quartier sont deux lieux séparés de l'entreprise.
-
-La fin 10 est enregistrée en franchissant la porte blanche ou la porte 2 des colis. Le directeur apparaît quand on repose le plan et cesse de revenir une fois les fins 5 et 7 obtenues. Une nouvelle tentative conserve le registre et ne rejoue ni l'introduction ni le tutoriel ; une réinitialisation efface la progression et relance l'introduction puis le tutoriel de six étapes.
-
-- La perte de capture de la souris ne déclenche plus de pause intempestive ; le menu ☰ et Échap restent disponibles.
+Retiré : le choix « Démissionner / S'enfuir » du quai des colis, donc les étapes 5, 7, 8 et le chapitre du Directeur (arbre et condition de fin mis à jour). La lampe et l'infrarouge sont disponibles dès le départ.

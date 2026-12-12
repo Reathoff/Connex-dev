@@ -1,0 +1,26 @@
+{
+  // Le débogueur JavaScript est intégré à VS Code ; aucune extension requise.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Connex : jouer et déboguer (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:8000/",
+      // Les fichiers séparés permettent des points d'arrêt dans game.js, etc.
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Connex : serveur local",
+      // Profil dédié : les sauvegardes restent locales et hors de Git.
+      "userDataDir": "${workspaceFolder}/.vscode/.connex-chrome"
+    },
+    {
+      "name": "Connex : jouer et déboguer (Edge)",
+      "type": "pwa-msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:8000/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Connex : serveur local",
+      "userDataDir": "${workspaceFolder}/.vscode/.connex-edge"
+    }
+  ]
+}

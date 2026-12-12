@@ -1,0 +1,10 @@
+# Page de développement avec les vidéos : générée localement, jamais publiée.
+/.connex-dev/
+/index-test.html
+
+# Python et profils dédiés aux navigateurs de débogage.
+__pycache__/
+*.py[cod]
+/.venv/
+/.vscode/.connex-chrome/
+/.vscode/.connex-edge/
